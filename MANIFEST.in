@@ -1,6 +1,0 @@
-include README.rst
-include COPYING
-include inventory/migrations/*.py
-recursive-include inventory/templates *
-recursive-include inventory/tests *.py
-recursive-include inventory/fixtures *

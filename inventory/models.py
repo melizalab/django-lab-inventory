@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # -*- mode: python -*-
 import datetime
 
@@ -82,7 +81,7 @@ class Account(models.Model):
     expires_on = models.DateField(blank=True, null=True)
 
     def __str__(self):
-        return "%s (%s)" % (self.description, self.code)
+        return f"{self.description} ({self.code})"
 
     class Meta:
         ordering = ["code"]

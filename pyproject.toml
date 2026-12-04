@@ -45,28 +45,28 @@ django_find_project = false
 python_files = ["test_*.py", "*_test.py"]
 addopts = "-v --no-migrations --cov=inventory --cov-report=term-missing"
 testpaths = ["inventory/tests"]
-env_viles = [".env", ".test.env", "deploy.env"]
+env_files = [".env", ".test.env", "deploy.env"]
 
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-lint.select = [
+extend-exclude = ["build", "attic"]
+
+[tool.ruff.lint]
+select = [
     "E",  # pycodestyle errors
     "W",  # pycodestyle warnings
     "F",  # pyflakes
     "I",  # isort
     "B",  # flake8-bugbear
+    "PGH", # pygrep-hooks
+    "RUF", # Ruff-specific
+    "UP",  # pyupgrade
 ]
-lint.ignore = ["E221", "E501", "E701"]  # Matching your pep8 ignores
+ignore = ["E221", "E501", "E701", "RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
-
-[tool.mypy]
-python_version = "3.8"
-ignore_missing_imports = true
-strict_optional = true
-check_untyped_defs = true
 
 [dependency-groups]
 dev = [
@@ -84,5 +84,3 @@ postgres = [
 include = ["inventory/**"]
 exclude = ["*test*"]
 artifacts = ["README.rst"]
-
-

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # -*- mode: python -*-
 import datetime
 import types
@@ -18,7 +17,7 @@ from inventory.models import Account, Order
 
 @pytest.fixture
 def days_later(monkeypatch):
-    """Simulate a long-running server process. This is to check that form dates are not getting frozen on import. """
+    """Simulate a long-running server process. This is to check that form dates are not getting frozen on import."""
 
     def advance(n_days):
         later = datetime.date.today() + datetime.timedelta(days=n_days)

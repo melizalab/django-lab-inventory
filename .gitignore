@@ -1,3 +1,4 @@
 /dist/
 /django_lab_inventory.egg-info/
 *.pyc
+.coverage
