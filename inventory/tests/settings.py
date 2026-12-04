@@ -1,6 +1,6 @@
 import os
 
-if os.environ.get("NBANK_TEST_DB") == "postgres":
+if os.environ.get("INVENTORY_TEST_DB") == "postgres":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",

@@ -6,8 +6,25 @@ on:
       - master
 
 jobs:
+  lint:
+    runs-on: ubuntu-26.04
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        version: "latest"
+    - name: Check code with ruff
+      run: uv run --frozen ruff check .
+    - name: Build package
+      run: uv build
+    - name: Check that the README renders on PyPI
+      run: uvx twine check --strict dist/*
+
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     strategy:
       matrix:
@@ -18,23 +35,7 @@ jobs:
             django-version: "4.2"
           - python-version: "3.14"
             django-version: "4.2"
-            
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: test_db
-        ports:
-          - 5432:5432
-        # Add a health check to ensure postgres is ready
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    
+
     steps:
     - uses: actions/checkout@v7
     - name: Install uv
@@ -43,13 +44,30 @@ jobs:
         enable-cache: true
         version: "latest"
         python-version: ${{ matrix.python-version }}
+    - name: Start PostgreSQL
+      # the runner image has PostgreSQL installed, with the service disabled;
+      # using it avoids pulling a container image, which registries limit for
+      # anonymous pulls from shared runner addresses
+      run: |
+        sudo systemctl start postgresql.service
+        pg_isready --timeout=30
+        sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+        sudo -u postgres createdb test_db
+        psql --version
     - name: Install dependencies
       env:
         DJANGO_VERSION: ${{ matrix.django-version }}
       run: |
         uv sync --frozen --group postgres
-        uv add "Django~=${DJANGO_VERSION}"
+        # override the locked Django in the environment; uv add would rewrite uv.lock
+        uv pip install "Django~=${DJANGO_VERSION}.0"
+    - name: Apply the migrations to PostgreSQL
+      # the tests build their database from the models (--no-migrations), so
+      # this is what runs the migrations themselves
+      env:
+        INVENTORY_TEST_DB: postgres
+      run: uv run --no-sync python -m django migrate --settings=inventory.tests.settings
     - name: Run tests on python ${{ matrix.python-version }}
       env:
-        NBANK_TEST_DB: postgres
-      run: uv run pytest        
+        INVENTORY_TEST_DB: postgres
+      run: uv run --no-sync pytest

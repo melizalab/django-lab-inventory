@@ -79,6 +79,6 @@ Run ``uv sync`` to create a virtual environment and install
 dependencies. ``uv sync --no-dev --frozen`` for deployment.
 
 Testing: ``uv run pytest``. Settings are in
-``nbank_registry/tests/settings.py``. By default tests run against an in-memory
+``inventory/tests/settings.py``. By default tests run against an in-memory
 sqlite database. To test against postgres, run ``uv sync --group postgres`` and
-set ``NBANK_TEST_DB=postgres`` (see ``settings.py`` for connection env vars).
+set ``INVENTORY_TEST_DB=postgres`` (see ``settings.py`` for connection env vars).
