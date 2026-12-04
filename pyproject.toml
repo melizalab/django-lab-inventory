@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-lab-inventory"
-version = "0.6.1"
+version = "0.7.0"
 description = "A simple Django app for managing lab inventory"
 readme = "README.rst"
 requires-python = ">=3.11"
@@ -40,6 +40,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/melizalab/django-lab-inventory"
+Changelog = "https://github.com/melizalab/django-lab-inventory/blob/master/CHANGELOG.md"
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "inventory.tests.settings"
@@ -86,3 +87,6 @@ postgres = [
 include = ["inventory/**"]
 exclude = ["*test*"]
 artifacts = ["README.rst"]
+
+[tool.hatch.build.targets.sdist]
+include = ["inventory/**", "CHANGELOG.md"]
