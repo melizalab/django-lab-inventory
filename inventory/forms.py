@@ -1,5 +1,6 @@
 # -*- mode: python -*-
 import datetime
+from typing import cast
 
 from django import forms
 from django.contrib.auth.models import User
@@ -26,7 +27,8 @@ class NewOrderForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["accounts"].queryset = active_accounts()
+        accounts = cast(forms.ModelMultipleChoiceField, self.fields["accounts"])
+        accounts.queryset = active_accounts()
 
     def save(self, commit=True):
         order = super().save(commit=commit)
@@ -57,7 +59,8 @@ class ConfirmOrderForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["accounts"].queryset = active_accounts()
+        accounts = cast(forms.ModelMultipleChoiceField, self.fields["accounts"])
+        accounts.queryset = active_accounts()
         if self.instance.pk:
             self.fields["accounts"].initial = self.instance.accounts.all()
 
@@ -124,7 +127,8 @@ class NewOrderItemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["order"].queryset = Order.objects.not_placed()
+        order = cast(forms.ModelChoiceField, self.fields["order"])
+        order.queryset = Order.objects.not_placed()
 
     class Meta:
         model = OrderItem

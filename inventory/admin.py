@@ -68,10 +68,9 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     inlines = (OrderItemInline, OrderAccountInline)
 
+    @admin.display(description="Accounts")
     def display_accounts(self, obj):
         return ", ".join([acc.code for acc in obj.accounts.all()])
-
-    display_accounts.short_description = "Accounts"
 
 
 class OrderItemAdmin(admin.ModelAdmin):

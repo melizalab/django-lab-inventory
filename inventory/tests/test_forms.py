@@ -1,8 +1,10 @@
 # -*- mode: python -*-
 import datetime
 import types
+from typing import cast
 
 import pytest
+from django import forms
 from django.contrib.auth.models import User
 
 from inventory import forms as inventory_forms
@@ -115,7 +117,9 @@ def test_confirm_order_form_excludes_expired_accounts(
 ):
     """Test that expired accounts are not in the queryset"""
     form = ConfirmOrderForm(instance=order)
-    account_ids = [acc.id for acc in form.fields["accounts"].queryset]
+    queryset = cast(forms.ModelChoiceField, form.fields["accounts"]).queryset
+    assert queryset is not None
+    account_ids = [acc.id for acc in queryset]
     assert account.id in account_ids
     assert expired_account.id not in account_ids
 
@@ -152,7 +156,9 @@ def test_new_order_item_form_order_choices_use_current_date(user, days_later):
     assert order.placed_on == later
 
     form = NewOrderItemForm()
-    order_ids = [o.id for o in form.fields["order"].queryset]
+    queryset = cast(forms.ModelChoiceField, form.fields["order"]).queryset
+    assert queryset is not None
+    order_ids = [o.id for o in queryset]
     assert in_progress.id in order_ids
     assert order.id not in order_ids
 
@@ -174,6 +180,8 @@ def test_account_choices_use_current_date(form_class, user, days_later):
     days_later(10)
 
     form = form_class()
-    account_ids = [acc.id for acc in form.fields["accounts"].queryset]
+    queryset = cast(forms.ModelChoiceField, form.fields["accounts"]).queryset
+    assert queryset is not None
+    account_ids = [acc.id for acc in queryset]
     assert still_valid.id in account_ids
     assert soon_expired.id not in account_ids

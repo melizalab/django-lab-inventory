@@ -1,10 +1,14 @@
 # -*- mode: python -*-
 import datetime
+from typing import TYPE_CHECKING, cast
 
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Count, F, Q, Sum
 from django.urls import reverse
+
+if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
 
 
 class Category(models.Model):
@@ -79,6 +83,8 @@ class Account(models.Model):
     code = models.CharField(max_length=64, unique=True)
     description = models.CharField(max_length=128)
     expires_on = models.DateField(blank=True, null=True)
+
+    orders: "RelatedManager[Order]"
 
     def __str__(self):
         return f"{self.description} ({self.code})"
@@ -196,7 +202,9 @@ class Order(models.Model):
     requested_by = models.ForeignKey(
         User, on_delete=models.PROTECT, verbose_name="Requested by"
     )
-    objects = OrderQuerySet.as_manager()
+    # the manager passes queryset methods through; ty only sees a plain Manager
+    objects = cast(OrderQuerySet, OrderQuerySet.as_manager())
+    orderitem_set: "OrderItemQuerySet"
 
     def __str__(self):
         status = self.placed_on or "in progress"
@@ -268,7 +276,7 @@ class OrderItem(models.Model):
     )
     reconciled = models.BooleanField(default=False)
 
-    objects = OrderItemQuerySet.as_manager()
+    objects = cast(OrderItemQuerySet, OrderItemQuerySet.as_manager())
 
     def total_cost(self):
         return (self.cost or 0) * self.units_purchased
