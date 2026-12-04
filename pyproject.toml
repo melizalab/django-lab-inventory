@@ -88,7 +88,6 @@ postgres = [
 [tool.hatch.build]
 include = ["inventory/**"]
 exclude = ["*test*"]
-artifacts = ["README.rst"]
 
 [tool.hatch.build.targets.sdist]
 include = ["inventory/**", "CHANGELOG.md"]
