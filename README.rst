@@ -37,7 +37,7 @@ See COPYING for details
 Quick start
 ~~~~~~~~~~~
 
-1. Requires Python 3.10+. Runs on Django 4.2 LTS and 5.2.
+1. Requires Python 3.11+ and Django 5.2 to 6.1.
 
 2. Install the package from pypi: ``pip install django-lab-inventory``.
    Worth putting in a virtualenv.
